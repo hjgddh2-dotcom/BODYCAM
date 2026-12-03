@@ -112,7 +112,7 @@ namespace Game.Match
             Physics.IgnoreLayerCollision(Layers.Character, Layers.Debris, true);
             Physics.IgnoreLayerCollision(Layers.Hitbox, Layers.Debris, true);
             Physics.IgnoreLayerCollision(Layers.Debris, Layers.Debris, true);
-            Application.targetFrameRate = -1;
+            if (!Application.isMobilePlatform) Application.targetFrameRate = -1;
             ImpactFx.Ensure();
             Steadiness = PlayerPrefs.GetInt("steadiness", 1);
             Map = FindAnyObjectByType<DefuseMap>();

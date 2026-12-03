@@ -13,7 +13,9 @@ namespace Game.Mobile
             if (!Application.isMobilePlatform) return;
 
             // Android runs at 30 fps unless asked otherwise
-            Application.targetFrameRate = 60;
+            float hz = 60f;
+            foreach (var res in Screen.resolutions) hz = Mathf.Max(hz, (float)res.refreshRateRatio.value);
+            Application.targetFrameRate = Mathf.Clamp(Mathf.RoundToInt(hz), 60, 120);
             QualitySettings.vSyncCount = 0;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Screen.autorotateToPortrait = false;
