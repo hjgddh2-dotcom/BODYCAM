@@ -1,14 +1,14 @@
-name: 1. Activation file (once)
+name: Activation
 on: workflow_dispatch
 jobs:
   activation:
     runs-on: ubuntu-latest
     steps:
-      - uses: game-ci/unity-request-activation-file@v2
-        id: alf
+      - id: req
+        uses: game-ci/unity-request-activation-file@v2
         with:
           unityVersion: 6000.4.0f1
       - uses: actions/upload-artifact@v4
         with:
-          name: unity-activation-file
-          path: ${{ steps.alf.outputs.filePath }}
+          name: Unity_alf
+          path: ${{ steps.req.outputs.filePath }}
