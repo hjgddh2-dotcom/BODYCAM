@@ -150,6 +150,12 @@ namespace Game.Mobile
                 Add((i + 1).ToString(), Key.Digit1 + i, Vis.Buy, false, true, 0, 80, 54, 30);   // x set in Layout
             // --- everywhere outside a match, and the pause screen
             Add("MENU", Key.F1, Vis.Ui, false, false, 90, 70, 46, 18);
+            // --- menu navigation for a phone (arrows + Enter, the menu already reads these)
+            Add("OK", Key.Enter, Vis.Ui, true, true, 190, 200, 105, 34);
+            Add("UP", Key.UpArrow, Vis.Ui, true, true, 450, 330, 66, 26);
+            Add("DOWN", Key.DownArrow, Vis.Ui, true, true, 450, 130, 66, 22);
+            Add("<", Key.LeftArrow, Vis.Ui, true, true, 650, 130, 60, 32);
+            Add(">", Key.RightArrow, Vis.Ui, true, true, 800, 130, 60, 32);
             AddRect("MATCH MENU", Key.Backspace, Vis.Paused, -260, 240, 210, 62);
             AddRect("STAGE MENU", Key.F1, Vis.Paused, 260, 240, 210, 62);
         }
