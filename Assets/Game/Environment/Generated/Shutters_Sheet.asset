@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb043a2074df22a43995d000eb3723ef, type: 3}
+  m_Name: Shutters_Sheet
+  m_EditorClassIdentifier: Assembly-CSharp::Game.World.SheetProfile
+  frameMesh: {fileID: 4300000, guid: 9367e0d2ef068154b9e9ef2444439f18, type: 2}
+  sheetMaterial: {fileID: 2100000, guid: 43234bccb28b6a64fa27869b0740a99b, type: 2}
+  pieces:
+  - serializedVersion: 2
+    x: -0.45
+    y: 0
+    width: 0.14999998
+    height: 1.2
+  - serializedVersion: 2
+    x: -0.3
+    y: 0
+    width: 0.15
+    height: 1.2
+  - serializedVersion: 2
+    x: -0.15
+    y: 0
+    width: 0.14400001
+    height: 1.2
+  - serializedVersion: 2
+    x: 0.006
+    y: 0
+    width: 0.14400001
+    height: 1.2
+  - serializedVersion: 2
+    x: 0.15
+    y: 0
+    width: 0.15
+    height: 1.2
+  - serializedVersion: 2
+    x: 0.3
+    y: 0
+    width: 0.14999998
+    height: 1.2
+  supports:
+  - serializedVersion: 2
+    x: -0.43
+    y: 0.17
+    width: 0.404
+    height: 0.060000002
+  - serializedVersion: 2
+    x: -0.43
+    y: 0.97
+    width: 0.404
+    height: 0.059999943
+  - serializedVersion: 2
+    x: -0.45
+    y: 0
+    width: 0.049999982
+    height: 1.2
+  - serializedVersion: 2
+    x: 0.026
+    y: 0.17
+    width: 0.404
+    height: 0.060000002
+  - serializedVersion: 2
+    x: 0.026
+    y: 0.97
+    width: 0.404
+    height: 0.059999943
+  - serializedVersion: 2
+    x: 0.4
+    y: 0
+    width: 0.049999982
+    height: 1.2
+  front: 0.025
+  back: 0
+  toughness: 1.7
+  uvU: {x: 0.8333335, y: 0, z: 0.000000061591464}
+  uvV: {x: 0, y: 0.8333333, z: 0}

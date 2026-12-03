@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb043a2074df22a43995d000eb3723ef, type: 3}
+  m_Name: GateLeaf_Sheet
+  m_EditorClassIdentifier: Assembly-CSharp::Game.World.SheetProfile
+  frameMesh: {fileID: 4300000, guid: 222c8876e06e0534f8c8d5614d58309f, type: 2}
+  sheetMaterial: {fileID: 2100000, guid: 43234bccb28b6a64fa27869b0740a99b, type: 2}
+  pieces:
+  - serializedVersion: 2
+    x: 0.015
+    y: 0.05
+    width: 0.135
+    height: 2.95
+  - serializedVersion: 2
+    x: 0.15
+    y: 0.05
+    width: 0.15
+    height: 2.95
+  - serializedVersion: 2
+    x: 0.3
+    y: 0.05
+    width: 0.14999998
+    height: 2.95
+  - serializedVersion: 2
+    x: 0.45
+    y: 0.05
+    width: 0.15000004
+    height: 2.95
+  - serializedVersion: 2
+    x: 0.6
+    y: 0.05
+    width: 0.14999998
+    height: 2.95
+  - serializedVersion: 2
+    x: 0.75
+    y: 0.05
+    width: 0.14999998
+    height: 2.95
+  - serializedVersion: 2
+    x: 0.9
+    y: 0.05
+    width: 0.14999998
+    height: 2.95
+  - serializedVersion: 2
+    x: 1.05
+    y: 0.05
+    width: 0.1500001
+    height: 2.95
+  - serializedVersion: 2
+    x: 1.2
+    y: 0.05
+    width: 0.14999998
+    height: 2.95
+  - serializedVersion: 2
+    x: 1.35
+    y: 0.05
+    width: 0.14999998
+    height: 2.95
+  - serializedVersion: 2
+    x: 1.5
+    y: 0.05
+    width: 0.14999998
+    height: 2.95
+  - serializedVersion: 2
+    x: 1.65
+    y: 0.05
+    width: 0.14999998
+    height: 2.95
+  - serializedVersion: 2
+    x: 1.8
+    y: 0.05
+    width: 0.1500001
+    height: 2.95
+  - serializedVersion: 2
+    x: 1.95
+    y: 0.05
+    width: 0.034999967
+    height: 2.95
+  supports:
+  - serializedVersion: 2
+    x: 0.015
+    y: 0.05
+    width: 0.120000005
+    height: 2.95
+  - serializedVersion: 2
+    x: 1.865
+    y: 0.05
+    width: 0.120000005
+    height: 2.95
+  - serializedVersion: 2
+    x: 0.135
+    y: 0.23
+    width: 1.73
+    height: 0.14
+  - serializedVersion: 2
+    x: 0.135
+    y: 1.43
+    width: 1.73
+    height: 0.1400001
+  - serializedVersion: 2
+    x: 0.135
+    y: 2.63
+    width: 1.73
+    height: 0.13999987
+  front: 0.035
+  back: 0
+  toughness: 1.7
+  uvU: {x: 0.8333333, y: 0, z: 7.636845e-10}
+  uvV: {x: 0, y: 0.8333334, z: -0.0000000013659398}

@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb043a2074df22a43995d000eb3723ef, type: 3}
+  m_Name: Wall_A_Sheet
+  m_EditorClassIdentifier: Assembly-CSharp::Game.World.SheetProfile
+  frameMesh: {fileID: 4300000, guid: a438ca2acfcaa6943a150090246d949c, type: 2}
+  sheetMaterial: {fileID: 2100000, guid: c7263168d0fb72747a8d7dbbfa09adbe, type: 2}
+  pieces:
+  - serializedVersion: 2
+    x: -0.61
+    y: 0
+    width: 1.22
+    height: 2.44
+  supports:
+  - serializedVersion: 2
+    x: -0.61
+    y: 0
+    width: 1.22
+    height: 0.045
+  - serializedVersion: 2
+    x: -0.61
+    y: 2.395
+    width: 1.22
+    height: 0.045000076
+  - serializedVersion: 2
+    x: -0.61
+    y: 0.045
+    width: 0.045000017
+    height: 2.35
+  - serializedVersion: 2
+    x: -0.0225
+    y: 0.045
+    width: 0.045
+    height: 2.35
+  - serializedVersion: 2
+    x: 0.565
+    y: 0.045
+    width: 0.045000017
+    height: 2.35
+  - serializedVersion: 2
+    x: -0.565
+    y: 1.1975
+    width: 0.5425
+    height: 0.044999957
+  - serializedVersion: 2
+    x: 0.0225
+    y: 1.1975
+    width: 0.5425
+    height: 0.044999957
+  front: 0.018
+  back: 0
+  uvU: {x: 0, y: 0.8196721, z: 0}
+  uvV: {x: 0.8196721, y: 0, z: -0.0000000025796112}
