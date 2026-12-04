@@ -35,6 +35,7 @@ namespace Game.Player
         ColorAdjustments _color;
         Vignette _vignette;
         MotionBlur _blur;
+        Bloom _bloom;
         float _grain0, _compression0, _hurt, _lastHealth = 100f;
         bool _snap = true;
 
@@ -66,6 +67,11 @@ namespace Game.Player
             // smear on fast pans is part of what makes a wide lens tiring to watch: it follows the stabilisation setting
             _blur = profile.Add<MotionBlur>();
             _blur.intensity.overrideState = true;
+            // phone EFFECTS setting: this volume outranks the scene grade, so a zero here switches bloom off
+            _bloom = profile.Add<Bloom>();
+            _bloom.intensity.overrideState = true;
+            _bloom.intensity.value = 0f;
+            _bloom.active = false;
             _volume.profile = profile;
         }
 
@@ -93,7 +99,8 @@ namespace Game.Player
         void LateUpdate()
         {
             float dt = Time.deltaTime;
-            _blur.intensity.value = Mathf.Lerp(0.06f, 0.3f, Operator.CameraShake);
+            _blur.intensity.value = Game.Mobile.MobileSettings.NoBlur ? 0f : Mathf.Lerp(0.06f, 0.3f, Operator.CameraShake);
+            _bloom.active = Game.Mobile.MobileSettings.NoBloom;
             if (target == null || target.cameraMount == null) return;
 
             // --- what the wearer feels

@@ -24,6 +24,69 @@ namespace Game.Mobile
         public static void CycleRes() { Load(); _res = (_res + 1) % 3; PlayerPrefs.SetInt("bc_res", _res); PlayerPrefs.Save(); Version++; }
         public static void CycleFps() { Load(); _fps = (_fps + 1) % 3; PlayerPrefs.SetInt("bc_fps", _fps); PlayerPrefs.Save(); ApplyFps(); Version++; }
         public static void ApplyFps() { if (!Application.isMobilePlatform) return; Application.targetFrameRate = FpsTarget; }
+
+        static int _sh = -1, _tx = -1;
+        static void Load2()
+        {
+            if (_sh >= 0) return;
+            _sh = Mathf.Clamp(PlayerPrefs.GetInt("bc_sh", 2), 0, 2);
+            _tx = Mathf.Clamp(PlayerPrefs.GetInt("bc_tx", 0), 0, 1);
+        }
+        public static int Shadow { get { Load2(); return _sh; } }
+        public static int Tex { get { Load2(); return _tx; } }
+        public static float ShadowDist { get { int v = Shadow; return v == 0 ? 0.5f : (v == 1 ? 12f : 30f); } }
+        public static string ShadowLabel { get { int v = Shadow; return v == 0 ? "OFF" : (v == 1 ? "NEAR" : "FAR"); } }
+        public static string TexLabel { get { return Tex == 0 ? "FULL" : "HALF"; } }
+        public static void CycleShadow() { Load2(); _sh = (_sh + 1) % 3; PlayerPrefs.SetInt("bc_sh", _sh); PlayerPrefs.Save(); ApplyGfx(); }
+        public static void CycleTex() { Load2(); _tx = (_tx + 1) % 2; PlayerPrefs.SetInt("bc_tx", _tx); PlayerPrefs.Save(); ApplyGfx(); }
+        static int _ln = -1;
+        static void Load3() { if (_ln >= 0) return; _ln = Mathf.Clamp(PlayerPrefs.GetInt("bc_ln", 1), 0, 1); }
+        public static bool LensOn { get { Load3(); return _ln == 1; } }
+        public static string LensLabel { get { return LensOn ? "FULL" : "OFF"; } }
+        public static void CycleLens() { Load3(); _ln = 1 - _ln; PlayerPrefs.SetInt("bc_ln", _ln); PlayerPrefs.Save(); Version++; }
+
+        static int _fx = -1;
+        static void Load4() { if (_fx >= 0) return; _fx = Mathf.Clamp(PlayerPrefs.GetInt("bc_fx", 0), 0, 2); }
+        public static int Fx { get { Load4(); return _fx; } }
+        public static bool NoBloom { get { return Application.isMobilePlatform && Fx >= 1; } }
+        public static bool NoBlur { get { return Application.isMobilePlatform && Fx == 2; } }
+        public static string FxLabel { get { int v = Fx; return v == 0 ? "FULL" : (v == 1 ? "NO BLOOM" : "NO BLOOM+BLUR"); } }
+        public static void CycleFx() { Load4(); _fx = (_fx + 1) % 3; PlayerPrefs.SetInt("bc_fx", _fx); PlayerPrefs.Save(); Version++; }
+
+        // presets: res, fps, shadow, tex, lens, fx
+        static readonly int[][] Presets = { new[] { 0, 1, 0, 1, 0, 2 }, new[] { 1, 1, 1, 0, 1, 0 }, new[] { 2, 2, 2, 0, 1, 0 } };
+        public static int PresetIndex
+        {
+            get
+            {
+                Load(); Load2(); Load3(); Load4();
+                for (int p = 0; p < Presets.Length; p++)
+                {
+                    var v = Presets[p];
+                    if (_res == v[0] && _fps == v[1] && _sh == v[2] && _tx == v[3] && _ln == v[4] && _fx == v[5]) return p;
+                }
+                return -1;
+            }
+        }
+        public static string PresetLabel { get { int p = PresetIndex; return p < 0 ? "CUSTOM" : (p == 0 ? "LOW" : (p == 1 ? "MEDIUM" : "HIGH")); } }
+        public static void CyclePreset()
+        {
+            int p = (PresetIndex + 1) % Presets.Length;
+            var v = Presets[p];
+            _res = v[0]; _fps = v[1]; _sh = v[2]; _tx = v[3]; _ln = v[4]; _fx = v[5];
+            PlayerPrefs.SetInt("bc_res", _res); PlayerPrefs.SetInt("bc_fps", _fps);
+            PlayerPrefs.SetInt("bc_sh", _sh); PlayerPrefs.SetInt("bc_tx", _tx); PlayerPrefs.SetInt("bc_ln", _ln); PlayerPrefs.SetInt("bc_fx", _fx);
+            PlayerPrefs.Save();
+            ApplyFps(); ApplyGfx(); Version++;
+        }
+
+        public static void ApplyGfx()
+        {
+            if (!Application.isMobilePlatform) return;
+            var rp = UnityEngine.Rendering.Universal.UniversalRenderPipeline.asset;
+            if (rp != null) rp.shadowDistance = ShadowDist;
+            QualitySettings.globalTextureMipmapLimit = Tex;
+        }
     }
 
     public sealed class PerfOverlay : MonoBehaviour
@@ -76,6 +139,7 @@ namespace Game.Mobile
             float hz = 60f;
             foreach (var res in Screen.resolutions) hz = Mathf.Max(hz, (float)res.refreshRateRatio.value);
             MobileSettings.ApplyFps();
+            MobileSettings.ApplyGfx();
             QualitySettings.vSyncCount = 0;
             Time.fixedDeltaTime = 1f / 30f;     // phone: fewer physics steps
             Time.maximumDeltaTime = 0.1f;       // never catch up more than ~3 steps in one frame

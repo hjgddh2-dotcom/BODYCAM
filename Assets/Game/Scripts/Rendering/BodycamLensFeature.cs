@@ -27,6 +27,7 @@ namespace Game.Rendering
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
         {
             if (_material == null) return;
+            if (Application.isMobilePlatform && !Game.Mobile.MobileSettings.LensOn) return;
             var cam = renderingData.cameraData.camera;
             if (renderingData.cameraData.cameraType != CameraType.Game) return;
             if (!cam.TryGetComponent(out BodycamLens lens) || !lens.isActiveAndEnabled) return;

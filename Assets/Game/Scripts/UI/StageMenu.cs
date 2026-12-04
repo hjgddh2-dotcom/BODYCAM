@@ -61,7 +61,7 @@ namespace Game.UI
         public void Step(int by)
         {
             int n = StageHub.Stages.Length;
-            if (InSettings) { _sel = ((_sel + by) % 3 + 3) % 3; return; }
+            if (InSettings) { _sel = ((_sel + by) % 8 + 8) % 8; return; }
             _index = ((_index + by) % n + n) % n;
         }
 
@@ -94,17 +94,17 @@ namespace Game.UI
 
         void Activate(int row, int dir)
         {
-            if (row == 2) { InSettings = false; return; }
+            if (row == 7) { InSettings = false; return; }
             int times = dir < 0 ? 2 : 1;
             for (int k = 0; k < times; k++)
             {
-                if (row == 0) Game.Mobile.MobileSettings.CycleRes(); else Game.Mobile.MobileSettings.CycleFps();
+                if (row == 0) Game.Mobile.MobileSettings.CyclePreset(); else if (row == 1) Game.Mobile.MobileSettings.CycleRes(); else if (row == 2) Game.Mobile.MobileSettings.CycleFps(); else if (row == 3) Game.Mobile.MobileSettings.CycleShadow(); else if (row == 6) Game.Mobile.MobileSettings.CycleFx(); else if (k == 0) { if (row == 4) Game.Mobile.MobileSettings.CycleTex(); else Game.Mobile.MobileSettings.CycleLens(); }
             }
         }
 
         bool PointSettings(Vector2 at, bool moved, bool click)
         {
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 8; i++)
             {
                 if (!Row(i).Contains(at)) continue;
                 if (moved || click) _sel = i;
@@ -144,15 +144,20 @@ namespace Game.UI
             Osd.Label(new Rect(100, 118, 1400, 110), "SETTINGS", Osd.White, 96);
             Osd.Label(new Rect(104, 232, 1400, 30), "TAP A ROW OR PRESS OK TO CHANGE IT. SAVED AUTOMATICALLY.", Osd.Green, 24);
             int res = Game.Mobile.MobileSettings.Res;
-            string[] tags = { "DISPLAY", "DISPLAY", "MENU" };
-            string[] titles = { "RESOLUTION: " + ResNames[res], "MAX FPS: " + Game.Mobile.MobileSettings.FpsTarget, "BACK" };
+            string[] tags = { "PRESET", "DISPLAY", "DISPLAY", "GRAPHICS", "GRAPHICS", "GRAPHICS", "GRAPHICS", "MENU" };
+            string[] titles = { "PRESET: " + Game.Mobile.MobileSettings.PresetLabel, "RESOLUTION: " + ResNames[res], "MAX FPS: " + Game.Mobile.MobileSettings.FpsTarget, "SHADOWS: " + Game.Mobile.MobileSettings.ShadowLabel, "TEXTURES: " + Game.Mobile.MobileSettings.TexLabel, "LENS: " + Game.Mobile.MobileSettings.LensLabel, "EFFECTS: " + Game.Mobile.MobileSettings.FxLabel, "BACK" };
             string[] lines =
             {
+                "LOW   //   MEDIUM   //   HIGH   SETS EVERYTHING BELOW AT ONCE",
                 "LOW 50%   //   MEDIUM 65%   //   HIGH 85%   OF THE SCREEN",
                 "30   //   60   //   120   THE GAME LOWERS THE PICTURE TO HOLD IT",
+                "OFF   //   NEAR 12 M   //   FAR 30 M   SHADOWS COST A LOT ON A PHONE",
+                "FULL   //   HALF   HALF-SIZE TEXTURES, LESS MEMORY AND LOAD",
+                "FULL   //   OFF   THE CAMERA LENS EFFECT, OFF = CLEAN PICTURE, FASTER",
+                "FULL   //   NO BLOOM   //   NO BLOOM+BLUR   GLOW AND MOTION SMEAR COST GPU",
                 "TO THE STAGE LIST"
             };
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 8; i++)
             {
                 var r = Row(i);
                 bool sel = i == _sel;
