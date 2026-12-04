@@ -31,6 +31,7 @@ namespace Game.Mobile
             public string label;
             public Key key;
             public bool fire, ads;
+            public int setting; public bool wasDown;
             public Vis vis;
             public bool right, bottom;      // anchored to the right / bottom edge
             public float ox, oy;            // offset from that edge, in 1080p units
@@ -156,6 +157,8 @@ namespace Game.Mobile
             Add("DOWN", Key.DownArrow, Vis.Ui, true, true, 450, 130, 66, 22);
             Add("<", Key.LeftArrow, Vis.Ui, true, true, 650, 130, 60, 32);
             Add(">", Key.RightArrow, Vis.Ui, true, true, 800, 130, 60, 32);
+            AddRect(MobileSettings.ResLabel, Key.None, Vis.Ui, -640, 120, 170, 50, 22); _btns[_btns.Count - 1].setting = 1;
+            AddRect(MobileSettings.FpsLabel, Key.None, Vis.Ui, -640, 230, 170, 50, 22); _btns[_btns.Count - 1].setting = 2;
             AddRect("MATCH MENU", Key.Backspace, Vis.Paused, -260, 240, 210, 62);
             AddRect("STAGE MENU", Key.F1, Vis.Paused, 260, 240, 210, 62);
         }
@@ -335,6 +338,7 @@ namespace Game.Mobile
         // ------------------------------------------------------------------ to the virtual devices
         void Flush(bool game, MatchManager m)
         {
+            HandleSettings();
             // what the "mouse" does
             bool left, right;
             Vector2 delta;
@@ -380,6 +384,21 @@ namespace Game.Mobile
                     InputSystem.QueueEvent(ev);
                 }
                 _kbWasDown = any;
+            }
+        }
+
+        void HandleSettings()
+        {
+            foreach (var b in _btns)
+            {
+                if (b.setting == 0) continue;
+                bool p = b.Pressed;
+                if (p && !b.wasDown)
+                {
+                    if (b.setting == 1) MobileSettings.CycleRes(); else MobileSettings.CycleFps();
+                }
+                b.wasDown = p;
+                b.label = b.setting == 1 ? MobileSettings.ResLabel : MobileSettings.FpsLabel;
             }
         }
 

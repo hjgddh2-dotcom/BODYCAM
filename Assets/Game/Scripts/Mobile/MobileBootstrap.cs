@@ -5,6 +5,27 @@ using UnityEngine.SceneManagement;
 namespace Game.Mobile
 {
     /// <summary>Starts the touch layer and the phone-side tuning. Does nothing on PC.</summary>
+    public static class MobileSettings
+    {
+        public static int Version;
+        static int _res = -1, _fps = -1;
+        static void Load()
+        {
+            if (_res >= 0) return;
+            _res = Mathf.Clamp(PlayerPrefs.GetInt("bc_res", 1), 0, 2);
+            _fps = Mathf.Clamp(PlayerPrefs.GetInt("bc_fps", 1), 0, 2);
+        }
+        public static int Res { get { Load(); return _res; } }
+        public static int Fps { get { Load(); return _fps; } }
+        public static float ResCeil { get { int r = Res; return r == 0 ? 0.5f : (r == 1 ? 0.65f : 0.85f); } }
+        public static int FpsTarget { get { int f = Fps; return f == 0 ? 30 : (f == 1 ? 60 : 120); } }
+        public static string ResLabel { get { int r = Res; return "RES: " + (r == 0 ? "LOW" : (r == 1 ? "MED" : "HIGH")); } }
+        public static string FpsLabel { get { return "FPS: " + FpsTarget; } }
+        public static void CycleRes() { Load(); _res = (_res + 1) % 3; PlayerPrefs.SetInt("bc_res", _res); PlayerPrefs.Save(); Version++; }
+        public static void CycleFps() { Load(); _fps = (_fps + 1) % 3; PlayerPrefs.SetInt("bc_fps", _fps); PlayerPrefs.Save(); ApplyFps(); Version++; }
+        public static void ApplyFps() { Application.targetFrameRate = FpsTarget; }
+    }
+
     public static class MobileBootstrap
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -15,7 +36,7 @@ namespace Game.Mobile
             // Android runs at 30 fps unless asked otherwise
             float hz = 60f;
             foreach (var res in Screen.resolutions) hz = Mathf.Max(hz, (float)res.refreshRateRatio.value);
-            Application.targetFrameRate = Mathf.Clamp(Mathf.RoundToInt(hz), 60, 120);
+            MobileSettings.ApplyFps();
             QualitySettings.vSyncCount = 0;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Screen.autorotateToPortrait = false;
@@ -37,13 +58,15 @@ namespace Game.Mobile
     /// </summary>
     public sealed class AdaptiveResolution : MonoBehaviour
     {
-        const float Min = 0.5f, Max = 0.85f, Step = 0.05f;
-        const float TargetMs = 1000f / 60f;
+        const float Min = 0.5f, Step = 0.05f;
+        static float Max { get { return MobileSettings.ResCeil; } }
+        static float TargetMs { get { return 1000f / MobileSettings.FpsTarget; } }
 
         float _avgMs = TargetMs;
         float _nextCheck;
         int _roomy;
         float _ceil = Max;
+        int _cfgVer;
 
         void OnEnable() => SceneManager.sceneLoaded += OnLoaded;
         void OnDisable() => SceneManager.sceneLoaded -= OnLoaded;
@@ -61,6 +84,7 @@ namespace Game.Mobile
             if (Application.isEditor) return;
             var rp = UniversalRenderPipeline.asset;
             if (rp == null) return;
+            if (_cfgVer != MobileSettings.Version) { _cfgVer = MobileSettings.Version; _ceil = Max; _roomy = 0; _avgMs = TargetMs; _nextCheck = Time.unscaledTime + 2f; rp.renderScale = Max; }
 
             float ms = Time.unscaledDeltaTime * 1000f;
             if (ms > 250f) return;                          // hitch, not load
