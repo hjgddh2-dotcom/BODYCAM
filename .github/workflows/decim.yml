@@ -9,11 +9,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: install blender
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq blender python3-numpy
+      - name: install blender 4.2 LTS (official build)
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6
+          curl -fsSL -o b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
+          tar xf b.tar.xz
+          echo "$PWD/blender-4.2.3-linux-x64" >> "$GITHUB_PATH"
       - name: decimate operator
         shell: bash
         run: |
+          blender --version | head -1
           mkdir -p out
           blender -b --python-exit-code 1 --python tools/decim_v2.py -- Assets/Game/Models/CHR_Operator/CHR_Operator.fbx out/CHR_Operator_dec.fbx 0.25 2>&1 | tee out/log.txt
           { echo '```'; cat out/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
