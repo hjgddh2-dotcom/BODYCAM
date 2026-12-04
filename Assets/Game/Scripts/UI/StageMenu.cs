@@ -98,7 +98,7 @@ namespace Game.UI
             int times = dir < 0 ? 2 : 1;
             for (int k = 0; k < times; k++)
             {
-                if (row == 0) Game.Mobile.MobileSettings.CyclePreset(); else if (row == 1) Game.Mobile.MobileSettings.CycleRes(); else if (row == 2) Game.Mobile.MobileSettings.CycleFps(); else if (row == 3) Game.Mobile.MobileSettings.CycleShadow(); else if (row == 6) Game.Mobile.MobileSettings.CycleFx(); else if (k == 0) { if (row == 4) Game.Mobile.MobileSettings.CycleTex(); else Game.Mobile.MobileSettings.CycleLens(); }
+                if (row == 0) Game.Mobile.MobileSettings.CyclePreset(); else if (row == 1) { if (k == 0) Game.Mobile.MobileSettings.CycleResPct(dir); } else if (row == 2) Game.Mobile.MobileSettings.CycleFps(); else if (row == 3) Game.Mobile.MobileSettings.CycleShadow(); else if (row == 6) Game.Mobile.MobileSettings.CycleFx(); else if (k == 0) { if (row == 4) Game.Mobile.MobileSettings.CycleTex(); else Game.Mobile.MobileSettings.CycleLens(); }
             }
         }
 
@@ -145,11 +145,11 @@ namespace Game.UI
             Osd.Label(new Rect(104, 232, 1400, 30), "TAP A ROW OR PRESS OK TO CHANGE IT. SAVED AUTOMATICALLY.", Osd.Green, 24);
             int res = Game.Mobile.MobileSettings.Res;
             string[] tags = { "PRESET", "DISPLAY", "DISPLAY", "GRAPHICS", "GRAPHICS", "GRAPHICS", "GRAPHICS", "MENU" };
-            string[] titles = { "PRESET: " + Game.Mobile.MobileSettings.PresetLabel, "RESOLUTION: " + ResNames[res], "MAX FPS: " + Game.Mobile.MobileSettings.FpsTarget, "SHADOWS: " + Game.Mobile.MobileSettings.ShadowLabel, "TEXTURES: " + Game.Mobile.MobileSettings.TexLabel, "LENS: " + Game.Mobile.MobileSettings.LensLabel, "EFFECTS: " + Game.Mobile.MobileSettings.FxLabel, "BACK" };
+            string[] titles = { "PRESET: " + Game.Mobile.MobileSettings.PresetLabel, "RESOLUTION: " + Game.Mobile.MobileSettings.ResPctText, "MAX FPS: " + Game.Mobile.MobileSettings.FpsTarget, "SHADOWS: " + Game.Mobile.MobileSettings.ShadowLabel, "TEXTURES: " + Game.Mobile.MobileSettings.TexLabel, "LENS: " + Game.Mobile.MobileSettings.LensLabel, "EFFECTS: " + Game.Mobile.MobileSettings.FxLabel, "BACK" };
             string[] lines =
             {
                 "LOW   //   MEDIUM   //   HIGH   SETS EVERYTHING BELOW AT ONCE",
-                "LOW 50%   //   MEDIUM 65%   //   HIGH 85%   OF THE SCREEN",
+                "AUTO   //   10-100%   LESS = FASTER BUT BLURRIER   //   AUTO HOLDS THE FPS",
                 "30   //   60   //   120   THE GAME LOWERS THE PICTURE TO HOLD IT",
                 "OFF   //   NEAR 12 M   //   FAR 30 M   SHADOWS COST A LOT ON A PHONE",
                 "FULL   //   HALF   HALF-SIZE TEXTURES, LESS MEMORY AND LOAD",

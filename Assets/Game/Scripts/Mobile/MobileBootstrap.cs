@@ -23,6 +23,12 @@ namespace Game.Mobile
         public static string FpsLabel { get { return "FPS: " + FpsTarget; } }
         public static void CycleRes() { Load(); _res = (_res + 1) % 3; PlayerPrefs.SetInt("bc_res", _res); PlayerPrefs.Save(); Version++; }
         public static void CycleFps() { Load(); _fps = (_fps + 1) % 3; PlayerPrefs.SetInt("bc_fps", _fps); PlayerPrefs.Save(); ApplyFps(); Version++; }
+        static int _rp = -1;
+        static void Load5() { if (_rp >= 0) return; _rp = Mathf.Clamp(PlayerPrefs.GetInt("bc_rp", 0), 0, 100); }
+        public static int ResPct { get { Load5(); return _rp; } }
+        public static string ResPctText { get { int p = ResPct; return p == 0 ? "AUTO" : p + "%"; } }
+        public static string ResPctLabel { get { return "RES: " + ResPctText; } }
+        public static void CycleResPct(int dir = 1) { Load5(); int i = _rp / 10; i = ((i + (dir < 0 ? -1 : 1)) % 11 + 11) % 11; _rp = i * 10; PlayerPrefs.SetInt("bc_rp", _rp); PlayerPrefs.Save(); Version++; }
         public static void ApplyFps() { if (!Application.isMobilePlatform) return; Application.targetFrameRate = FpsTarget; }
 
         static int _sh = -1, _tx = -1;
@@ -59,11 +65,11 @@ namespace Game.Mobile
         {
             get
             {
-                Load(); Load2(); Load3(); Load4();
+                Load(); Load2(); Load3(); Load4(); Load5();
                 for (int p = 0; p < Presets.Length; p++)
                 {
                     var v = Presets[p];
-                    if (_res == v[0] && _fps == v[1] && _sh == v[2] && _tx == v[3] && _ln == v[4] && _fx == v[5]) return p;
+                    if (_rp == 0 && _res == v[0] && _fps == v[1] && _sh == v[2] && _tx == v[3] && _ln == v[4] && _fx == v[5]) return p;
                 }
                 return -1;
             }
@@ -73,7 +79,7 @@ namespace Game.Mobile
         {
             int p = (PresetIndex + 1) % Presets.Length;
             var v = Presets[p];
-            _res = v[0]; _fps = v[1]; _sh = v[2]; _tx = v[3]; _ln = v[4]; _fx = v[5];
+            _res = v[0]; _fps = v[1]; _sh = v[2]; _tx = v[3]; _ln = v[4]; _fx = v[5]; Load5(); _rp = 0; PlayerPrefs.SetInt("bc_rp", 0);
             PlayerPrefs.SetInt("bc_res", _res); PlayerPrefs.SetInt("bc_fps", _fps);
             PlayerPrefs.SetInt("bc_sh", _sh); PlayerPrefs.SetInt("bc_tx", _tx); PlayerPrefs.SetInt("bc_ln", _ln); PlayerPrefs.SetInt("bc_fx", _fx);
             PlayerPrefs.Save();
@@ -230,7 +236,7 @@ namespace Game.Mobile
             if (Application.isEditor) return;
             var rp = UniversalRenderPipeline.asset;
             if (rp == null) return;
-            if (_cfgVer != MobileSettings.Version) { _cfgVer = MobileSettings.Version; _ceil = Max; _roomy = 0; _avgMs = TargetMs; _nextCheck = Time.unscaledTime + 2f; rp.renderScale = Max; }
+            if (MobileSettings.ResPct > 0) { float fp = MobileSettings.ResPct / 100f; if (Mathf.Abs(rp.renderScale - fp) > 0.001f) rp.renderScale = fp; return; } if (_cfgVer != MobileSettings.Version) { _cfgVer = MobileSettings.Version; _ceil = Max; _roomy = 0; _avgMs = TargetMs; _nextCheck = Time.unscaledTime + 2f; rp.renderScale = MobileSettings.ResPct > 0 ? MobileSettings.ResPct / 100f : Max; }
 
             float ms = Time.unscaledDeltaTime * 1000f;
             if (ms > 250f) return;                          // hitch, not load
