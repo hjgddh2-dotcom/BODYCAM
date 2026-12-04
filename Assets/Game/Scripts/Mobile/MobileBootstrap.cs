@@ -97,8 +97,19 @@ namespace Game.Mobile
 
     public static class PerfProbe
     {
-        public static long OpUpd, OpLate, Bot;
+        public static long OpUpd, OpLate, Bot, Span, Phys, Gui, SpanStart, FixEnd; public static int FixSteps;
         public static long Now() { return System.Diagnostics.Stopwatch.GetTimestamp(); }
+    }
+    [DefaultExecutionOrder(-32000)]
+    public sealed class ProbeFirst : MonoBehaviour
+    {
+        void Update() { long t = PerfProbe.Now(); if (PerfProbe.FixEnd != 0) { PerfProbe.Phys += t - PerfProbe.FixEnd; PerfProbe.FixEnd = 0; } PerfProbe.SpanStart = t; }
+    }
+    [DefaultExecutionOrder(32000)]
+    public sealed class ProbeLast : MonoBehaviour
+    {
+        void FixedUpdate() { PerfProbe.FixEnd = PerfProbe.Now(); PerfProbe.FixSteps++; }
+        void LateUpdate() { PerfProbe.Span += PerfProbe.Now() - PerfProbe.SpanStart; }
     }
     public sealed class PerfOverlay : MonoBehaviour
     {
@@ -123,6 +134,14 @@ namespace Game.Mobile
             PerfProbe.OpUpd = 0; PerfProbe.OpLate = 0; PerfProbe.Bot = 0;
             return "opU " + a.ToString("0.0") + "  opL " + b.ToString("0.0") + "  bot " + c.ToString("0.0") + "  oth " + (main - a - b - c).ToString("0.0")
                 + "  dc " + V(_dc) + "  sp " + V(_sp) + "  tri " + (V(_tri) / 1000) + "k";
+        }
+        string Probe2()
+        {
+            double k = 1000.0 / System.Diagnostics.Stopwatch.Frequency / System.Math.Max(1, _frames);
+            double span = PerfProbe.Span * k, ph = PerfProbe.Phys * k, gui = PerfProbe.Gui * k;
+            double steps = PerfProbe.FixSteps / (double)System.Math.Max(1, _frames);
+            PerfProbe.Span = 0; PerfProbe.Phys = 0; PerfProbe.Gui = 0; PerfProbe.FixSteps = 0;
+            return "span " + span.ToString("0.0") + "  phys " + ph.ToString("0.0") + "  gui " + gui.ToString("0.0") + "  fix/fr " + steps.ToString("0.0") + "  dt " + (Time.unscaledDeltaTime * 1000f).ToString("0");
         }
         string SceneStats()
         {
@@ -158,7 +177,7 @@ namespace Game.Mobile
                 ? "cpu " + _ft[0].cpuFrameTime.ToString("0") + "  main " + _ft[0].cpuMainThreadFrameTime.ToString("0")
                   + "  rt " + _ft[0].cpuRenderThreadFrameTime.ToString("0") + "  gpu " + _ft[0].gpuFrameTime.ToString("0") + " ms"
                 : "timings: n/a";
-            _txt = l1 + "\n" + l2 + "\n" + Probe(got > 0 ? _ft[0].cpuMainThreadFrameTime : 0.0) + "\n" + _scene;
+            _txt = l1 + "\n" + l2 + "\n" + Probe(got > 0 ? _ft[0].cpuMainThreadFrameTime : 0.0) + "\n" + _scene + "\n" + Probe2();
         }
 
         void OnGUI()
@@ -170,7 +189,7 @@ namespace Game.Mobile
                 _st.normal.textColor = Color.yellow;
                 _st.wordWrap = false;
             }
-            GUI.Label(new Rect(Screen.width * 0.27f, 4f, Screen.width * 0.45f, _st.fontSize * 5f), _txt, _st);
+            GUI.Label(new Rect(Screen.width * 0.27f, 4f, Screen.width * 0.45f, _st.fontSize * 6f), _txt, _st);
         }
     }
 
@@ -200,7 +219,7 @@ namespace Game.Mobile
             Object.DontDestroyOnLoad(go);
             go.AddComponent<TouchControls>();
             go.AddComponent<AdaptiveResolution>();
-            go.AddComponent<PerfOverlay>();
+            go.AddComponent<PerfOverlay>(); go.AddComponent<ProbeFirst>(); go.AddComponent<ProbeLast>();
         }
     }
 

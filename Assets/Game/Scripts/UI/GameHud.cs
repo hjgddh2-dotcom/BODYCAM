@@ -44,7 +44,8 @@ namespace Game.UI
             }
         }
 
-        void OnGUI()
+        void OnGUI() { long _pt = Game.Mobile.PerfProbe.Now(); OnGUIInner(); Game.Mobile.PerfProbe.Gui += Game.Mobile.PerfProbe.Now() - _pt; }
+        void OnGUIInner()
         {
             var m = MatchManager.Instance;
             if (m == null || rig == null) return;

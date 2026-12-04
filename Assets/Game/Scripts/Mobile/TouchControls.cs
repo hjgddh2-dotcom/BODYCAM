@@ -422,7 +422,8 @@ namespace Game.Mobile
             GUI.color = old;
         }
 
-        void OnGUI()
+        void OnGUI() { long _pt = Game.Mobile.PerfProbe.Now(); OnGUIInner(); Game.Mobile.PerfProbe.Gui += Game.Mobile.PerfProbe.Now() - _pt; }
+        void OnGUIInner()
         {
             if (Event.current.type != EventType.Repaint || _circle == null) return;
             GUI.depth = -100;
