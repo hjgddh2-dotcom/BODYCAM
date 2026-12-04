@@ -348,7 +348,7 @@ namespace Game.Mobile
             }
             else
             {
-                left = _ptrDown;
+                left = _ptrDown; _adsOn = false; _adsPrev = false;
                 right = false;
                 delta = _ptrDelta;
             }
@@ -384,7 +384,15 @@ namespace Game.Mobile
         }
 
         bool FireDown() { foreach (var b in _btns) if (b.fire && b.Pressed) return true; return false; }
-        bool AdsDown() { foreach (var b in _btns) if (b.ads && b.Pressed) return true; return false; }
+        bool _adsOn, _adsPrev;
+        bool AdsDown()
+        {
+            bool p = false;
+            foreach (var b in _btns) if (b.ads && b.Pressed) p = true;
+            if (p && !_adsPrev) _adsOn = !_adsOn;   // tap = toggle
+            _adsPrev = p;
+            return _adsOn;
+        }
 
         // ------------------------------------------------------------------ drawing
         void Circle(Vector2 c, float r, Color col)

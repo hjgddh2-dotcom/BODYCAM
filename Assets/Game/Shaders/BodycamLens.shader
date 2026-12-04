@@ -98,16 +98,26 @@ Shader "Hidden/Game/BodycamLens"
                 float2 uvR = FromLens(Distort(d, _Fisheye) * (1.0 + ca), aspect);
                 float2 uvG = FromLens(Distort(d, _Fisheye), aspect);
                 float2 uvB = FromLens(Distort(d, _Fisheye) * (1.0 - ca), aspect);
+                #if defined(SHADER_API_MOBILE)
+                float3 col = Fetch(uvG);
+#else
                 float3 col = float3(Fetch(uvR).r, Fetch(uvG).g, Fetch(uvB).b);
+#endif
 
                 // In-camera sharpening: cheap unsharp mask, gives the haloed "action cam" edges.
+                #if !defined(SHADER_API_MOBILE)
                 float2 px = _BlitTexture_TexelSize.xy * 1.25;
                 float3 blur = (Fetch(uvG + float2(px.x, 0)) + Fetch(uvG - float2(px.x, 0)) +
                                Fetch(uvG + float2(0, px.y)) + Fetch(uvG - float2(0, px.y))) * 0.25;
                 col += (col - blur) * _Sharpen;
+#endif
 
                 // Codec: chroma carried at a quarter of the resolution, luma banded in the shadows.
+                #if defined(SHADER_API_MOBILE)
+                if (false)
+#else
                 if (_Compression > 0.001)
+#endif
                 {
                     float2 block = _BlitTexture_TexelSize.xy * 8.0;
                     float2 uvBlock = (floor(uvG / block) + 0.5) * block;
