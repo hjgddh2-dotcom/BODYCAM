@@ -89,11 +89,51 @@ namespace Game.Mobile
         }
     }
 
+    public static class PerfProbe
+    {
+        public static long OpUpd, OpLate, Bot;
+        public static long Now() { return System.Diagnostics.Stopwatch.GetTimestamp(); }
+    }
     public sealed class PerfOverlay : MonoBehaviour
     {
         readonly FrameTiming[] _ft = new FrameTiming[1];
         float _acc, _fps, _next; int _n;
         string _txt = "";
+        string _scene = "";
+        int _frames, _tick;
+        Unity.Profiling.ProfilerRecorder _dc, _sp, _tri;
+        void OnEnable()
+        {
+            _dc = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
+            _sp = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "SetPass Calls Count");
+            _tri = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
+        }
+        void OnDisable() { _dc.Dispose(); _sp.Dispose(); _tri.Dispose(); }
+        static long V(Unity.Profiling.ProfilerRecorder r) { return r.Valid ? r.LastValue : -1; }
+        string Probe(double main)
+        {
+            double k = 1000.0 / System.Diagnostics.Stopwatch.Frequency / System.Math.Max(1, _frames);
+            double a = PerfProbe.OpUpd * k, b = PerfProbe.OpLate * k, c = PerfProbe.Bot * k;
+            PerfProbe.OpUpd = 0; PerfProbe.OpLate = 0; PerfProbe.Bot = 0;
+            return "opU " + a.ToString("0.0") + "  opL " + b.ToString("0.0") + "  bot " + c.ToString("0.0") + "  oth " + (main - a - b - c).ToString("0.0")
+                + "  dc " + V(_dc) + "  sp " + V(_sp) + "  tri " + (V(_tri) / 1000) + "k";
+        }
+        string SceneStats()
+        {
+            int nb = Object.FindObjectsByType<Game.AI.BotController>(FindObjectsSortMode.None).Length;
+            int lon = 0, lrt = 0, lsh = 0;
+            foreach (var l in Object.FindObjectsByType<UnityEngine.Light>(FindObjectsSortMode.None))
+            {
+                if (l == null || !l.enabled || !l.gameObject.activeInHierarchy || l.type == UnityEngine.LightType.Directional) continue;
+                lon++;
+                if (l.bakingOutput.lightmapBakeType != UnityEngine.LightmapBakeType.Baked) { lrt++; if (l.shadows != UnityEngine.LightShadows.None) lsh++; }
+            }
+            int sa = 0, sv = 0;
+            foreach (var s in Object.FindObjectsByType<UnityEngine.SkinnedMeshRenderer>(FindObjectsSortMode.None)) { sa++; if (s.isVisible) sv++; }
+            int ra = 0, rv = 0;
+            foreach (var r in Object.FindObjectsByType<UnityEngine.Renderer>(FindObjectsSortMode.None)) { ra++; if (r.isVisible) rv++; }
+            return "bots " + nb + "  lights " + lon + " rt " + lrt + " sh " + lsh + "  smr " + sv + "/" + sa + "  rend " + rv + "/" + ra + "  skinW " + QualitySettings.skinWeights;
+        }
         GUIStyle _st;
 
         void Update()
@@ -101,7 +141,7 @@ namespace Game.Mobile
             _acc += Time.unscaledDeltaTime; _n++;
             if (Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + 0.5f;
-            _fps = _n / Mathf.Max(_acc, 0.0001f); _acc = 0f; _n = 0;
+            _frames = _n; if ((_tick++ & 3) == 0) _scene = SceneStats(); _fps = _n / Mathf.Max(_acc, 0.0001f); _acc = 0f; _n = 0;
             FrameTimingManager.CaptureFrameTimings();
             uint got = FrameTimingManager.GetLatestTimings(1, _ft);
             var rp = UniversalRenderPipeline.asset;
@@ -112,7 +152,7 @@ namespace Game.Mobile
                 ? "cpu " + _ft[0].cpuFrameTime.ToString("0") + "  main " + _ft[0].cpuMainThreadFrameTime.ToString("0")
                   + "  rt " + _ft[0].cpuRenderThreadFrameTime.ToString("0") + "  gpu " + _ft[0].gpuFrameTime.ToString("0") + " ms"
                 : "timings: n/a";
-            _txt = l1 + "\n" + l2;
+            _txt = l1 + "\n" + l2 + "\n" + Probe(got > 0 ? _ft[0].cpuMainThreadFrameTime : 0.0) + "\n" + _scene;
         }
 
         void OnGUI()
@@ -124,7 +164,7 @@ namespace Game.Mobile
                 _st.normal.textColor = Color.yellow;
                 _st.wordWrap = false;
             }
-            GUI.Label(new Rect(Screen.width * 0.27f, 4f, Screen.width * 0.30f, _st.fontSize * 3f), _txt, _st);
+            GUI.Label(new Rect(Screen.width * 0.27f, 4f, Screen.width * 0.45f, _st.fontSize * 5f), _txt, _st);
         }
     }
 

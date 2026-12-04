@@ -163,6 +163,9 @@ namespace Game.Characters
             _loco.Reset(transform.position, _bodyYaw);
             _rootY.x = transform.position.y;
             _fr = _fl = FingerPose.Relaxed;
+            if (Application.isMobilePlatform)
+                foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>())
+                { smr.updateWhenOffscreen = false; smr.localBounds = new Bounds(Vector3.zero, new Vector3(4f, 4f, 4f)); }
         }
 
         public void Give(int slot, GameObject prefab, WeaponKind kind)
@@ -198,7 +201,8 @@ namespace Game.Characters
         }
 
         // ------------------------------------------------------------------ frame
-        void Update()
+        void Update() { long _pt = Game.Mobile.PerfProbe.Now(); UpdateInner(); Game.Mobile.PerfProbe.OpUpd += Game.Mobile.PerfProbe.Now() - _pt; }
+        void UpdateInner()
         {
             if (rig == null) return;
             if (_dead) { ragdoll.Tick(); return; }
@@ -588,7 +592,8 @@ namespace Game.Characters
         }
 
         // ------------------------------------------------------------------ pose
-        void LateUpdate()
+        void LateUpdate() { long _pt = Game.Mobile.PerfProbe.Now(); LateUpdateInner(); Game.Mobile.PerfProbe.OpLate += Game.Mobile.PerfProbe.Now() - _pt; }
+        void LateUpdateInner()
         {
             if (rig == null) return;
             if (_dead)

@@ -86,7 +86,8 @@ namespace Game.AI
             if (op != null) op.input = default;
         }
 
-        void Update()
+        void Update() { long _pt = Game.Mobile.PerfProbe.Now(); UpdateInner(); Game.Mobile.PerfProbe.Bot += Game.Mobile.PerfProbe.Now() - _pt; }
+        void UpdateInner()
         {
             if (op == null || !op.Alive) { if (_agent != null && _agent.enabled) _agent.enabled = false; return; }
             var match = MatchManager.Instance;
