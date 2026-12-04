@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: install blender
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq blender
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq blender python3-numpy
       - name: decimate operator
         shell: bash
         run: |
