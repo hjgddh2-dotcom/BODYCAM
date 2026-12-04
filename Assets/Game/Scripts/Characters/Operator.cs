@@ -164,6 +164,8 @@ namespace Game.Characters
             _rootY.x = transform.position.y;
             _fr = _fl = FingerPose.Relaxed;
             if (Application.isMobilePlatform)
+                foreach (var smrL in model.GetComponentsInChildren<SkinnedMeshRenderer>()) smrL.meshLodSelectionBias = 1f;
+            if (Application.isMobilePlatform)
                 foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>())
                 { smr.updateWhenOffscreen = false; smr.localBounds = new Bounds(Vector3.zero, new Vector3(4f, 4f, 4f)); }
         }
@@ -171,6 +173,8 @@ namespace Game.Characters
         public void Give(int slot, GameObject prefab, WeaponKind kind)
         {
             var go = Instantiate(prefab, transform);
+            if (Application.isMobilePlatform)
+                foreach (var mrL in go.GetComponentsInChildren<UnityEngine.Renderer>()) mrL.meshLodSelectionBias = 1f;
             var f = go.AddComponent<Firearm>();
             f.Init(WeaponSpec.Get(kind), this);
             weapons[slot] = f;
