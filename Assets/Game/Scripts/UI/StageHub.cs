@@ -17,7 +17,21 @@ namespace Game.UI
 
         public const string MenuScene = "Menu";
 
-        public static readonly Stage[] Stages =
+        static Stage[] _all;
+        public static Stage[] Stages
+        {
+            get
+            {
+                if (_all == null)
+                {
+                    var l = new System.Collections.Generic.List<Stage>(BaseStages);
+                    l.Add(new Stage { scene = "__settings", tag = "SETTINGS", title = "SETTINGS", line = "RESOLUTION, MAX FPS   //   TAP TO CHANGE" });
+                    _all = l.ToArray();
+                }
+                return _all;
+            }
+        }
+        static readonly Stage[] BaseStages =
         {
             new Stage { scene = "Stage2_ModelViewer", tag = "STAGE 1-2", title = "MODELS", line = "WEAPONS AND THE OPERATOR   //   ORBIT, PULL APART, TEXTURE CHANNELS" },
             new Stage { scene = "Stage3_Arena", tag = "STAGE 3", title = "THE MAP", line = "HANGAR 7   //   FREE FLIGHT, VIEWPOINTS, DROP IN AS A BODYCAM" },
@@ -52,6 +66,7 @@ namespace Game.UI
         public static void Open(int index)
         {
             var s = Stages[Mathf.Clamp(index, 0, Stages.Length - 1)];
+            if (s.scene == "__settings") { StageMenu.InSettings = true; PlayerPrefs.SetInt("stage_last", index); return; }
             // each stage opens in the mode it was built to show
             if (s.scene == "Game_Hangar7") PlayerPrefs.SetInt("mode", 0);
             if (s.scene == "Game_SaltRoad") PlayerPrefs.SetInt("mode_town", 0);

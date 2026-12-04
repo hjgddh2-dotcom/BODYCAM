@@ -157,8 +157,8 @@ namespace Game.Mobile
             Add("DOWN", Key.DownArrow, Vis.Ui, true, true, 450, 130, 66, 22);
             Add("<", Key.LeftArrow, Vis.Ui, true, true, 650, 130, 60, 32);
             Add(">", Key.RightArrow, Vis.Ui, true, true, 800, 130, 60, 32);
-            AddRect(MobileSettings.ResLabel, Key.None, Vis.Ui, -640, 120, 170, 50, 22); _btns[_btns.Count - 1].setting = 1;
-            AddRect(MobileSettings.FpsLabel, Key.None, Vis.Ui, -640, 230, 170, 50, 22); _btns[_btns.Count - 1].setting = 2;
+            
+            
             AddRect("MATCH MENU", Key.Backspace, Vis.Paused, -260, 240, 210, 62);
             AddRect("STAGE MENU", Key.F1, Vis.Paused, 260, 240, 210, 62);
         }

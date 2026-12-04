@@ -23,7 +23,46 @@ namespace Game.Mobile
         public static string FpsLabel { get { return "FPS: " + FpsTarget; } }
         public static void CycleRes() { Load(); _res = (_res + 1) % 3; PlayerPrefs.SetInt("bc_res", _res); PlayerPrefs.Save(); Version++; }
         public static void CycleFps() { Load(); _fps = (_fps + 1) % 3; PlayerPrefs.SetInt("bc_fps", _fps); PlayerPrefs.Save(); ApplyFps(); Version++; }
-        public static void ApplyFps() { Application.targetFrameRate = FpsTarget; }
+        public static void ApplyFps() { if (!Application.isMobilePlatform) return; Application.targetFrameRate = FpsTarget; }
+    }
+
+    public sealed class PerfOverlay : MonoBehaviour
+    {
+        readonly FrameTiming[] _ft = new FrameTiming[1];
+        float _acc, _fps, _next; int _n;
+        string _txt = "";
+        GUIStyle _st;
+
+        void Update()
+        {
+            _acc += Time.unscaledDeltaTime; _n++;
+            if (Time.unscaledTime < _next) return;
+            _next = Time.unscaledTime + 0.5f;
+            _fps = _n / Mathf.Max(_acc, 0.0001f); _acc = 0f; _n = 0;
+            FrameTimingManager.CaptureFrameTimings();
+            uint got = FrameTimingManager.GetLatestTimings(1, _ft);
+            var rp = UniversalRenderPipeline.asset;
+            float rs = rp != null ? rp.renderScale : -1f;
+            string l1 = "FPS " + _fps.ToString("0.0") + "  " + SystemInfo.graphicsDeviceType + "  RS " + rs.ToString("0.00")
+                + " (" + Mathf.RoundToInt(Screen.width * rs) + "x" + Mathf.RoundToInt(Screen.height * rs) + ")  tgt " + Application.targetFrameRate;
+            string l2 = got > 0
+                ? "cpu " + _ft[0].cpuFrameTime.ToString("0") + "  main " + _ft[0].cpuMainThreadFrameTime.ToString("0")
+                  + "  rt " + _ft[0].cpuRenderThreadFrameTime.ToString("0") + "  gpu " + _ft[0].gpuFrameTime.ToString("0") + " ms"
+                : "timings: n/a";
+            _txt = l1 + "\n" + l2;
+        }
+
+        void OnGUI()
+        {
+            if (_st == null)
+            {
+                _st = new GUIStyle(GUI.skin.label);
+                _st.fontSize = Mathf.Max(16, Screen.height / 45);
+                _st.normal.textColor = Color.yellow;
+                _st.wordWrap = false;
+            }
+            GUI.Label(new Rect(Screen.width * 0.27f, 4f, Screen.width * 0.30f, _st.fontSize * 3f), _txt, _st);
+        }
     }
 
     public static class MobileBootstrap
@@ -38,6 +77,8 @@ namespace Game.Mobile
             foreach (var res in Screen.resolutions) hz = Mathf.Max(hz, (float)res.refreshRateRatio.value);
             MobileSettings.ApplyFps();
             QualitySettings.vSyncCount = 0;
+            Time.fixedDeltaTime = 1f / 30f;     // phone: fewer physics steps
+            Time.maximumDeltaTime = 0.1f;       // never catch up more than ~3 steps in one frame
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Screen.autorotateToPortrait = false;
             Screen.autorotateToPortraitUpsideDown = false;
@@ -49,6 +90,7 @@ namespace Game.Mobile
             Object.DontDestroyOnLoad(go);
             go.AddComponent<TouchControls>();
             go.AddComponent<AdaptiveResolution>();
+            go.AddComponent<PerfOverlay>();
         }
     }
 

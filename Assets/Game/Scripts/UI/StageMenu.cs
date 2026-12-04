@@ -9,7 +9,7 @@ namespace Game.UI
     /// </summary>
     public sealed class StageMenu : MonoBehaviour
     {
-        const float RowX = 100f, RowY = 300f, RowH = 112f, RowW = 1240f;
+        const float RowX = 100f, RowY = 300f, RowH = 96f, RowW = 1240f;
 
         Texture2D[] _stills;
         int _index;
@@ -24,6 +24,7 @@ namespace Game.UI
             for (int i = 0; i < _stills.Length; i++) _stills[i] = Resources.Load<Texture2D>("Menu/" + StageHub.Stages[i].scene);
             _index = Mathf.Clamp(PlayerPrefs.GetInt("stage_last", 0), 0, _stills.Length - 1);
             Time.timeScale = 1f;
+            InSettings = false;
             AudioListener.pause = false;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
@@ -31,6 +32,7 @@ namespace Game.UI
 
         void Update()
         {
+            if (InSettings) { UpdateSettings(); return; }
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             int n = StageHub.Stages.Length;
@@ -53,19 +55,26 @@ namespace Game.UI
             _fade = Mathf.MoveTowards(_fade, 1f, Time.unscaledDeltaTime * 3.5f);
         }
 
-        public int Index => _index;
+        public int Index => InSettings ? _sel : _index;
 
         /// <summary>Move the selection up or down, wrapping.</summary>
         public void Step(int by)
         {
             int n = StageHub.Stages.Length;
+            if (InSettings) { _sel = ((_sel + by) % 3 + 3) % 3; return; }
             _index = ((_index + by) % n + n) % n;
         }
 
-        public void Open() => StageHub.Open(_index);
+        public void Open() { if (InSettings) { Activate(_sel, 1); return; } StageHub.Open(_index); }
 
         /// <summary>The pointer at a place on screen (1080p reference units): selects the row under it, opens it on a click.</summary>
         public bool Point(Vector2 at, bool moved, bool click)
+        {
+            if (InSettings) return PointSettings(at, moved, click);
+            return PointStages(at, moved, click);
+        }
+
+        bool PointStages(Vector2 at, bool moved, bool click)
         {
             for (int i = 0; i < StageHub.Stages.Length; i++)
             {
@@ -78,8 +87,89 @@ namespace Game.UI
 
         public static Rect RowRect(int i) => Row(i);
 
+        // ------------------------------------------------------------------ settings screen (phone tuning)
+        public static bool InSettings;
+        int _sel;
+        static readonly string[] ResNames = { "LOW", "MEDIUM", "HIGH" };
+
+        void Activate(int row, int dir)
+        {
+            if (row == 2) { InSettings = false; return; }
+            int times = dir < 0 ? 2 : 1;
+            for (int k = 0; k < times; k++)
+            {
+                if (row == 0) Game.Mobile.MobileSettings.CycleRes(); else Game.Mobile.MobileSettings.CycleFps();
+            }
+        }
+
+        bool PointSettings(Vector2 at, bool moved, bool click)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                if (!Row(i).Contains(at)) continue;
+                if (moved || click) _sel = i;
+                if (click) { Activate(i, 1); return true; }
+            }
+            return false;
+        }
+
+        void UpdateSettings()
+        {
+            var kbd = Keyboard.current;
+            var ms = Mouse.current;
+            if (kbd != null)
+            {
+                if (kbd.downArrowKey.wasPressedThisFrame || kbd.sKey.wasPressedThisFrame) Step(1);
+                if (kbd.upArrowKey.wasPressedThisFrame || kbd.wKey.wasPressedThisFrame) Step(-1);
+                if (kbd.leftArrowKey.wasPressedThisFrame || kbd.aKey.wasPressedThisFrame) Activate(_sel, -1);
+                if (kbd.rightArrowKey.wasPressedThisFrame || kbd.dKey.wasPressedThisFrame) Activate(_sel, 1);
+                if (kbd.enterKey.wasPressedThisFrame || kbd.numpadEnterKey.wasPressedThisFrame || kbd.spaceKey.wasPressedThisFrame) Activate(_sel, 1);
+                if (kbd.escapeKey.wasPressedThisFrame) InSettings = false;
+            }
+            if (ms != null)
+            {
+                Vector2 pp = ms.position.ReadValue();
+                var pt = new Vector2(pp.x / Osd.Scale, (Screen.height - pp.y) / Osd.Scale);
+                PointSettings(pt, ms.delta.ReadValue().sqrMagnitude > 0.01f, ms.leftButton.wasPressedThisFrame);
+            }
+        }
+
+        void DrawSettings()
+        {
+            float w = Osd.Width;
+            Osd.Box(new Rect(0, 0, w, 1080), Color.black);
+            Osd.Box(new Rect(0, 0, w, 1080), new Color(0.05f, 0.09f, 0.05f, 0.6f));
+            if (Time.unscaledTime % 1f < 0.6f) Osd.Box(new Rect(104, 86, 16, 16), Osd.Red);
+            Osd.Label(new Rect(132, 78, 900, 30), "HX-7 UNIT CAM   //   SETTINGS", Osd.Dim, 22);
+            Osd.Label(new Rect(100, 118, 1400, 110), "SETTINGS", Osd.White, 96);
+            Osd.Label(new Rect(104, 232, 1400, 30), "TAP A ROW OR PRESS OK TO CHANGE IT. SAVED AUTOMATICALLY.", Osd.Green, 24);
+            int res = Game.Mobile.MobileSettings.Res;
+            string[] tags = { "DISPLAY", "DISPLAY", "MENU" };
+            string[] titles = { "RESOLUTION: " + ResNames[res], "MAX FPS: " + Game.Mobile.MobileSettings.FpsTarget, "BACK" };
+            string[] lines =
+            {
+                "LOW 50%   //   MEDIUM 65%   //   HIGH 85%   OF THE SCREEN",
+                "30   //   60   //   120   THE GAME LOWERS THE PICTURE TO HOLD IT",
+                "TO THE STAGE LIST"
+            };
+            for (int i = 0; i < 3; i++)
+            {
+                var r = Row(i);
+                bool sel = i == _sel;
+                if (sel)
+                {
+                    Osd.Box(r, new Color(1f, 1f, 1f, 0.07f));
+                    Osd.Box(new Rect(r.x, r.y, 6f, r.height), Osd.Green);
+                }
+                Osd.Label(new Rect(r.x + 30, r.y + 8, 300, 28), "[" + (i + 1) + "]  " + tags[i], sel ? Osd.Green : Osd.Dim, 22);
+                Osd.Label(new Rect(r.x + 300, r.y + 2, 900, 60), titles[i], sel ? Osd.White : Osd.Dim, 52);
+                Osd.Label(new Rect(r.x + 302, r.y + 64, 940, 28), lines[i], sel ? Osd.White : new Color(1f, 1f, 1f, 0.32f), 20);
+            }
+        }
+
         void OnGUI()
         {
+            if (InSettings) { DrawSettings(); return; }
             float w = Osd.Width, s = Osd.Scale;
             var still = _stills != null && _index < _stills.Length ? _stills[_index] : null;
             Osd.Box(new Rect(0, 0, w, 1080), Color.black);
