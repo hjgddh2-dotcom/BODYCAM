@@ -17,13 +17,15 @@ jobs:
           curl -fsSL -o b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
           tar xf b.tar.xz
           echo "$PWD/blender-4.2.3-linux-x64" >> "$GITHUB_PATH"
-      - name: decimate operator
+      - name: decimate weapons
         shell: bash
         run: |
-          blender --version | head -1
           mkdir -p out
-          blender -b --python-exit-code 1 --python tools/decim_v2.py -- Assets/Game/Models/CHR_Operator/CHR_Operator.fbx out/CHR_Operator_dec.fbx 0.25 2>&1 | tee out/log.txt
-          { echo '```'; cat out/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          for n in WPN_Carbine WPN_Shotgun WPN_SMG WPN_Pistol; do
+            mkdir -p out/$n
+            blender -b --python-exit-code 1 --python tools/decim_v2.py -- Assets/Game/Models/$n/$n.fbx out/$n/${n}_dec.fbx 0.35 2>&1 | tee out/$n/log.txt
+            { echo "## $n"; echo '```'; cat out/$n/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: decim-out
