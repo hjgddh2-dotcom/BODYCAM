@@ -33,7 +33,7 @@ namespace Game.Match
         public int killLimit = 15;
         public float deathmatchLength = 360f;
         public const int Fighters = 10;
-        public const int TdmPerTeam = 2;   // team deathmatch: fighters per side (player counts)
+        public const int TdmPerTeam = 1;   // team deathmatch: fighters per side (player counts)
         /// <summary>Deathmatch table, by slot (slot 0 is the player).</summary>
         public readonly int[] Kills = new int[Fighters], Deaths = new int[Fighters];
         public static readonly string[] DmNames = { "KILO 1-1", "ALPHA", "BRAVO", "CHARLIE", "DELTA", "FOXTROT", "GOLF", "HOTEL", "INDIA", "JULIET" };
