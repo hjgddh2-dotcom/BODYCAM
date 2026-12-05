@@ -1,0 +1,22 @@
+SRC CHR_Operator.fbx meshes=16 bones=51 tris=68458
+KEEP Gloves
+DST CHR_Operator_dec.fbx meshes=16 bones=51 tris=24066
+Backpack                           tris   1496 ->    374   dim (0.245, 0.17, 0.362) -> (0.245, 0.169, 0.362)
+Balaclava                          tris   5245 ->   1310   dim (0.436, 0.274, 0.335) -> (0.436, 0.275, 0.335)
+BattleBelt                         tris   2052 ->    512   dim (0.414, 0.34, 0.17) -> (0.413, 0.339, 0.17)
+Bodycam                            tris   1816 ->    454   dim (0.056, 0.031, 0.09) -> (0.056, 0.031, 0.09)
+Boots                              tris   7032 ->   1758   dim (0.598, 0.272, 0.303) -> (0.598, 0.272, 0.303)
+Gloves                             tris   9280 ->   9280   dim (0.917, 0.16, 0.23) -> (0.917, 0.16, 0.23)
+Goggles                            tris   1572 ->    392   dim (0.184, 0.234, 0.058) -> (0.184, 0.234, 0.058)
+Headset                            tris    588 ->    146   dim (0.244, 0.143, 0.12) -> (0.244, 0.142, 0.119)
+Helmet                             tris   5330 ->   1332   dim (0.213, 0.259, 0.296) -> (0.213, 0.259, 0.296)
+Holster                            tris   1200 ->    300   dim (0.048, 0.136, 0.249) -> (0.048, 0.136, 0.249)
+KneePads                           tris   1344 ->    336   dim (0.45, 0.205, 0.158) -> (0.441, 0.199, 0.159)
+MagPouches                         tris   2280 ->    570   dim (0.227, 0.039, 0.161) -> (0.226, 0.038, 0.161)
+PlateCarrier                       tris   5792 ->   1448   dim (0.376, 0.356, 0.462) -> (0.375, 0.355, 0.463)
+Radio                              tris   1540 ->    384   dim (0.042, 0.069, 0.184) -> (0.042, 0.069, 0.184)
+UniformPants                       tris  10278 ->   2568   dim (0.481, 0.287, 0.87) -> (0.481, 0.287, 0.871)
+UniformTop                         tris  11613 ->   2902   dim (0.867, 0.293, 0.585) -> (0.866, 0.294, 0.585)
+VERDICT: CHECK
+ - DIM changed: KneePads
+ - DIM changed: MagPouches
