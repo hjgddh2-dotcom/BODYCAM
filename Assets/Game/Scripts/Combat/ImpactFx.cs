@@ -9,7 +9,7 @@ namespace Game.Combat
     {
         public static ImpactFx Instance { get; private set; }
 
-        const int MaxDecals = 300, MaxCases = 60;
+        const int MaxDecals = 100, MaxCases = 60;
         readonly Queue<GameObject> _decals = new Queue<GameObject>();
         readonly Queue<GameObject> _cases = new Queue<GameObject>();
         Material _holeWood, _holeHard, _dust, _flashMat, _brass;
@@ -187,7 +187,7 @@ namespace Game.Combat
                 decal.transform.SetPositionAndRotation(point + normal * 0.004f, Quaternion.LookRotation(-normal) * Quaternion.Euler(0, 0, Random.Range(0f, 360f)));
                 decal.transform.localScale = Vector3.one * Random.Range(wood ? 0.05f : 0.035f, wood ? 0.075f : 0.055f) * (exit ? 1.5f : 1f);
                 decal.SetActive(true);
-                _decals.Enqueue(decal);
+                _decals.Enqueue(decal); { var dl = decal.GetComponent<DecalLife>(); if (dl == null) dl = decal.AddComponent<DecalLife>(); dl.dieAt = Time.time + 5f; }
             }
             switch (surface)
             {

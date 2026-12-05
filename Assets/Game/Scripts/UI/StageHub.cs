@@ -33,7 +33,7 @@ namespace Game.UI
         }
         static readonly Stage[] BaseStages =
         {
-            new Stage { scene = "Stage2_ModelViewer", tag = "STAGE 1-2", title = "MODELS", line = "WEAPONS AND THE OPERATOR   //   ORBIT, PULL APART, TEXTURE CHANNELS" },
+            
             new Stage { scene = "Stage3_Arena", tag = "STAGE 3", title = "THE MAP", line = "HANGAR 7   //   FREE FLIGHT, VIEWPOINTS, DROP IN AS A BODYCAM" },
             new Stage { scene = "Game_Hangar7", tag = "STAGE 4", title = "THE GAME", line = "5 V 5 AGAINST BOTS ON HANGAR 7   //   ONE LIFE PER ROUND" },
             new Stage { scene = "Game_SaltRoad", tag = "STAGE 5", title = "CHARGE", line = "SALT ROAD   //   BUY, THEN SET OR STOP THE CHARGE, 5 V 5" },
